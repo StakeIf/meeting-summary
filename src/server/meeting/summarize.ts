@@ -7,7 +7,7 @@ import {
 import { createAiClient } from "../ai-client.ts";
 import { meetingSummaryPrompt } from "./prompt.ts";
 
-type SummarizeMeetingError =
+export type SummarizeMeetingError =
   | "INVALID_AI_RESPONSE"
   | "AI_TIMEOUT"
   | "AI_UNAVAILABLE"
