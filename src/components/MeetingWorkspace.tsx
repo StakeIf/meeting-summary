@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import { exampleTranscript } from "@/lib/meeting/example";
 import {
   meetingSummarySchema,
@@ -32,7 +32,7 @@ export function MeetingWorkspace() {
     setSummary({ status: "idle" });
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
 

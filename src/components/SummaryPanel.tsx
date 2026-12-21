@@ -1,6 +1,7 @@
-import { CalendarDays, Check, CircleAlert, Copy, UserRound } from "lucide-react";
+import { Check, CircleAlert, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { MeetingSummary } from "@/lib/meeting/schemas";
+import { TaskCard } from "./TaskCard";
 
 export type SummaryState =
   | { status: "idle" }
@@ -158,28 +159,7 @@ export function SummaryPanel({
               ) : (
                 <ol className="space-y-2 sm:space-y-3">
                   {meeting.tasks.map((task, index) => (
-                    <li key={index} className="rounded-xl border border-line bg-panel-heading px-3 py-2.5 sm:px-4 sm:py-3">
-                      <p className="flex items-baseline gap-1.5 text-sm leading-snug font-semibold sm:text-base lg:text-lg">
-                        <span aria-hidden="true" className="shrink-0">{index + 1}.</span>
-                        <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{task.description}</span>
-                      </p>
-                      {(task.assignee !== null || task.deadline !== null) && (
-                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted sm:text-sm">
-                          {task.assignee !== null && (
-                            <span className="inline-flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere]">
-                              <UserRound aria-hidden="true" className="size-4 shrink-0" />
-                              <span><span className="sr-only">Ответственный — </span>{task.assignee}</span>
-                            </span>
-                          )}
-                          {task.deadline !== null && (
-                            <span className="inline-flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere]">
-                              <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
-                              <span><span className="sr-only">Срок — </span>{task.deadline}</span>
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </li>
+                    <TaskCard key={index} task={task} taskNumber={index + 1} />
                   ))}
                 </ol>
               )}

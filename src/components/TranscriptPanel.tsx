@@ -1,5 +1,5 @@
 import { FileText, Info, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
-import { useRef, type FormEventHandler } from "react";
+import { useRef, type SubmitEventHandler } from "react";
 import { MAX_TRANSCRIPT_LENGTH } from "@/lib/meeting/schemas";
 
 const characterCount = new Intl.NumberFormat("ru-RU");
@@ -12,7 +12,7 @@ type TranscriptPanelProps = {
   onChange: (value: string) => void;
   onInsertExample: () => void;
   onClear: () => void;
-  onSubmit: FormEventHandler<HTMLFormElement>;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
 };
 
 export function TranscriptPanel({
