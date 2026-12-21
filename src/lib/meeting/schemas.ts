@@ -29,5 +29,12 @@ export const meetingSummarySchema = z.object({
   tasks: z.array(meetingTaskSchema),
 });
 
+export const summarizeErrorSchema = z.object({
+  error: z.object({
+    code: nonBlankText,
+    message: nonBlankText,
+  }),
+});
+
 export type SummarizeRequest = z.infer<typeof summarizeRequestSchema>;
 export type MeetingSummary = z.infer<typeof meetingSummarySchema>;
