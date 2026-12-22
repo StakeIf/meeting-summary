@@ -15,7 +15,7 @@ export function TaskCard({ task, taskNumber }: TaskCardProps) {
         <span aria-hidden="true" className="shrink-0">
           {taskNumber}.
         </span>
-        <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
+        <span className="min-w-0 wrap-anywhere whitespace-pre-wrap">
           {description}
         </span>
       </p>
@@ -23,8 +23,8 @@ export function TaskCard({ task, taskNumber }: TaskCardProps) {
       {(assignee !== null || deadline !== null) && (
         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted sm:text-sm">
           {assignee !== null && (
-            <span className="inline-flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere]">
-              <UserRound aria-hidden="true" className="size-4 shrink-0" />
+            <span className="task-detail">
+              <UserRound aria-hidden="true" />
               <span>
                 <span className="sr-only">Ответственный — </span>
                 {assignee}
@@ -32,8 +32,8 @@ export function TaskCard({ task, taskNumber }: TaskCardProps) {
             </span>
           )}
           {deadline !== null && (
-            <span className="inline-flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere]">
-              <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+            <span className="task-detail">
+              <CalendarDays aria-hidden="true" />
               <span>
                 <span className="sr-only">Срок — </span>
                 {deadline}

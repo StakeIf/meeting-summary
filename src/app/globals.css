@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: Arial, Helvetica, sans-serif;
+  --container-workspace: 85rem;
   --color-canvas: #edf0f7;
   --color-workspace: #fcfcfe;
   --color-panel-heading: #f7f8fb;
@@ -33,7 +34,9 @@
   }
 
   .panel-header {
-    @apply flex min-h-14 items-center justify-between gap-2 border-b border-line bg-panel-heading px-3 sm:min-h-[4.75rem] sm:px-5;
+    @apply flex min-h-14 items-center justify-between gap-2;
+    @apply border-b border-line bg-panel-heading px-3;
+    @apply sm:min-h-[4.75rem] sm:px-5;
   }
 
   .panel-heading {
@@ -41,10 +44,73 @@
   }
 
   .panel-body {
-    @apply p-3 sm:px-5 sm:pt-4 sm:pb-5;
+    @apply p-3 sm:p-5 sm:pt-4;
   }
 
   .panel-action {
-    @apply inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 lg:text-base;
+    @apply inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2;
+    @apply rounded-lg px-2 text-sm font-medium sm:px-3 lg:text-base;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .transcript-input {
+    @apply block h-32 min-h-28 w-full resize-y;
+    @apply rounded-xl border border-line bg-white px-3 py-2.5;
+    @apply text-base leading-snug placeholder:text-muted;
+    @apply sm:h-40 sm:px-4 sm:py-3 sm:text-lg;
+    @apply focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none;
+    @apply disabled:bg-panel-heading;
+
+    &[aria-invalid="true"] {
+      @apply border-red-600;
+    }
+
+    @variant lg {
+      height: clamp(19rem, 42vh, 26.25rem);
+    }
+  }
+
+  .process-button {
+    @apply flex min-h-11 w-full cursor-pointer items-center justify-center gap-2;
+    @apply rounded-xl bg-accent px-3 py-2 text-sm font-bold text-white transition-colors;
+    @apply sm:min-h-13 sm:text-lg lg:text-xl;
+    @apply enabled:hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60;
+
+    &[aria-busy="true"] {
+      @apply cursor-wait opacity-80;
+    }
+  }
+
+  .transcript-controls {
+    @apply mt-1 grid items-center gap-x-2 gap-y-3 sm:gap-y-4;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .transcript-validation {
+    @apply col-span-full row-start-3 text-sm text-red-700;
+
+    @variant lg {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+    }
+  }
+
+  .summary-placeholder {
+    @apply py-6 text-center text-sm text-muted sm:py-10 sm:text-base;
+  }
+
+  .copy-error-notice {
+    @apply pointer-events-none absolute top-full right-0 z-10 mt-1;
+    @apply rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs whitespace-nowrap text-red-800 shadow-sm;
+    @apply sm:sr-only;
+  }
+
+  .task-detail {
+    @apply inline-flex min-w-0 items-start gap-1.5 wrap-anywhere;
+
+    & > svg {
+      @apply size-4 shrink-0 sm:mt-0.5;
+    }
   }
 }

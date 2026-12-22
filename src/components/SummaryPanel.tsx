@@ -74,9 +74,7 @@ function CopyResultButton({ meeting }: { meeting: MeetingSummary | null }) {
       </button>
       <p
         role="status"
-        className={feedback === "error"
-          ? "pointer-events-none absolute top-full right-0 z-10 mt-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs whitespace-nowrap text-red-800 shadow-sm sm:sr-only"
-          : "sr-only"}
+        className={feedback === "error" ? "copy-error-notice" : "sr-only"}
       >
         {announcement}
       </p>
@@ -112,19 +110,19 @@ export function SummaryPanel({
         </p>
 
         {state.status === "idle" && (
-          <p className="py-6 text-center text-sm text-muted sm:py-10 sm:text-base">
+          <p className="summary-placeholder">
             Здесь появятся резюме и задачи после обработки встречи.
           </p>
         )}
 
         {state.status === "loading" && (
-          <p className="py-6 text-center text-sm text-muted sm:py-10 sm:text-base">
+          <p className="summary-placeholder">
             Готовим резюме и выделяем задачи…
           </p>
         )}
 
         {state.status === "error" && (
-          <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-sm text-red-800 [overflow-wrap:anywhere]">
+          <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm wrap-anywhere text-red-800">
             <CircleAlert aria-hidden="true" className="mt-px size-4 shrink-0" />
             <span className="min-w-0">{state.message}</span>
           </p>
@@ -138,7 +136,7 @@ export function SummaryPanel({
               </p>
             )}
 
-            <p className="text-sm leading-snug whitespace-pre-wrap [overflow-wrap:anywhere] sm:text-base lg:text-[1.2rem]">
+            <p className="text-sm leading-snug wrap-anywhere whitespace-pre-wrap sm:text-base lg:text-[1.2rem]">
               {meeting.summary}
             </p>
 

@@ -3,6 +3,7 @@
 import { useRef, useState, type SubmitEvent } from "react";
 import { exampleTranscript } from "@/lib/meeting/example";
 import {
+  MAX_TRANSCRIPT_LENGTH,
   meetingSummarySchema,
   summarizeErrorSchema,
   summarizeRequestSchema,
@@ -12,15 +13,21 @@ import { TranscriptPanel } from "./TranscriptPanel";
 
 export function MeetingWorkspace() {
   const [transcript, setTranscript] = useState("");
-  const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const [summary, setSummary] = useState<SummaryState>({ status: "idle" });
   const inFlight = useRef(false);
+  const request = summarizeRequestSchema.safeParse({ transcript });
+  const overLimit = transcript.length > MAX_TRANSCRIPT_LENGTH;
+  const isLoading = summary.status === "loading";
+
+  let validationMessage: string | null = null;
+  if (transcript.length > 0 && !request.success) {
+    validationMessage = overLimit ? "Лимит превышен" : "Введите текст встречи";
+  }
 
   function updateTranscript(text: string) {
     if (inFlight.current) return;
 
     setTranscript(text);
-    setValidationMessage(null);
     if (summary.status === "error") setSummary({ status: "idle" });
   }
 
@@ -28,24 +35,14 @@ export function MeetingWorkspace() {
     if (inFlight.current) return;
 
     setTranscript("");
-    setValidationMessage(null);
     setSummary({ status: "idle" });
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current) return;
-
-    const request = summarizeRequestSchema.safeParse({ transcript });
-    if (!request.success) {
-      setValidationMessage(
-        request.error.issues[0]?.message ?? "Проверьте текст встречи.",
-      );
-      return;
-    }
+    if (inFlight.current || !request.success) return;
 
     inFlight.current = true;
-    setValidationMessage(null);
     setSummary({ status: "loading" });
 
     try {
@@ -92,8 +89,7 @@ export function MeetingWorkspace() {
     }
   }
 
-  const canClear =
-    transcript.length > 0 || summary.status !== "idle" || validationMessage !== null;
+  const canClear = transcript.length > 0 || summary.status !== "idle";
   const isStale =
     summary.status === "success" && transcript !== summary.submittedTranscript;
 
@@ -102,7 +98,9 @@ export function MeetingWorkspace() {
       <TranscriptPanel
         transcript={transcript}
         validationMessage={validationMessage}
-        isLoading={summary.status === "loading"}
+        overLimit={overLimit}
+        isLoading={isLoading}
+        canSubmit={request.success && !isLoading}
         canClear={canClear}
         onChange={updateTranscript}
         onInsertExample={() => updateTranscript(exampleTranscript)}
