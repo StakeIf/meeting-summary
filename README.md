@@ -28,5 +28,8 @@ npm run ai:check
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
+
+`npm test` проверяет контракт, серверную логику и HTTP-обработчик с моками. Для проверки качества модели есть отдельные [сценарии и критерии оценки](evals/README.md).
