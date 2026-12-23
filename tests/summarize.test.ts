@@ -52,12 +52,24 @@ describe("summarizeMeeting", () => {
   });
 
   it.each([
+    { label: "schema-valid JSON", content: JSON.stringify(meetingSummary) },
+    { label: "invalid JSON", content: "{bad json" },
+  ])("reports the output limit with $label", async ({ content }) => {
+    fetchMock.mockResolvedValueOnce(completion(content, "length"));
+
+    await expect(summarizeMeeting(transcript)).resolves.toEqual({
+      ok: false,
+      code: "AI_OUTPUT_LIMIT",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
     { label: "a missing choice", response: () => Response.json({ choices: [] }) },
     { label: "a missing message", response: () => Response.json({ choices: [{ finish_reason: "stop" }] }) },
     { label: "null content", response: () => completion(null) },
     { label: "blank content", response: () => completion(" \n ") },
     { label: "a refusal", response: () => completion(JSON.stringify(meetingSummary), "stop", "Отказ") },
-    { label: "truncated content", response: () => completion(JSON.stringify(meetingSummary), "length") },
     { label: "invalid JSON in the model content", response: () => completion("{bad json") },
     { label: "valid JSON with a blank summary", response: () => completion('{"summary":"","tasks":[]}') },
     { label: "valid JSON with an invalid task", response: () => completion('{"summary":"Итоги","tasks":[{"description":"Задача"}]}') },

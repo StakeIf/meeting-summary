@@ -128,7 +128,6 @@ describe("POST /api/summarize", () => {
 
   it.each([
     { status: 500, code: "INTERNAL_ERROR" },
-    { status: 502, code: "INVALID_AI_RESPONSE" },
     { status: 503, code: "AI_UNAVAILABLE" },
     { status: 504, code: "AI_TIMEOUT" },
   ] satisfies { status: number; code: SummarizeMeetingError }[])("maps $code to HTTP $status", async ({ status, code }) => {
@@ -137,6 +136,26 @@ describe("POST /api/summarize", () => {
     const response = await post(JSON.stringify({ transcript }));
 
     await expectError(response, status, code);
+    expect(summarize).toHaveBeenCalledExactlyOnceWith(transcript);
+  });
+
+  it.each([
+    {
+      code: "AI_OUTPUT_LIMIT",
+      message: "Результат получился слишком объёмным. Разбейте расшифровку на части и обработайте каждую отдельно",
+    },
+    {
+      code: "INVALID_AI_RESPONSE",
+      message: "Сервис вернул некорректный результат. Попробуйте ещё раз.",
+    },
+  ] satisfies { code: SummarizeMeetingError; message: string }[])("returns HTTP 502 and the message for $code", async ({ code, message }) => {
+    summarize.mockResolvedValueOnce({ ok: false, code });
+
+    const response = await post(JSON.stringify({ transcript }));
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(await response.json()).toEqual({ error: { code, message } });
     expect(summarize).toHaveBeenCalledExactlyOnceWith(transcript);
   });
 

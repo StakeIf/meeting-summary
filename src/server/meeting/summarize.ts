@@ -9,6 +9,7 @@ import { meetingSummaryPrompt } from "./prompt.ts";
 
 export type SummarizeMeetingError =
   | "INVALID_AI_RESPONSE"
+  | "AI_OUTPUT_LIMIT"
   | "AI_TIMEOUT"
   | "AI_BUDGET_LIMIT"
   | "AI_UNAVAILABLE"
@@ -82,6 +83,10 @@ export async function summarizeMeeting(
   }
 
   const choice = completion?.choices?.[0];
+  if (choice?.finish_reason === "length") {
+    return { ok: false, code: "AI_OUTPUT_LIMIT" };
+  }
+
   const content = choice?.message?.content;
   if (
     choice?.finish_reason !== "stop" ||
