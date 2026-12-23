@@ -8,20 +8,15 @@
 
 ```bash
 npm ci
-npm run dev
 ```
-
-Откройте [http://localhost:3000](http://localhost:3000).
-
-## Локальная проверка Polza.ai
 
 Используйте `.env.example` как образец для `.env.local` и храните ключ Polza.ai только в `.env.local`.
 
 ```bash
-npm run ai:check
+npm run dev
 ```
 
-Эта команда проверяет параметры подключения локально. Флаг `--live` (`npm run ai:check -- --live`) отправляет один платный запрос с вымышленным текстом и выводит время, токены и стоимость в рублях, если API её вернул.
+Откройте [http://localhost:3000](http://localhost:3000).
 
 ## Проверки
 

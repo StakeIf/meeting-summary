@@ -9,8 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
-    "ai:check": "node --conditions=react-server --env-file-if-exists=.env.local scripts/check-ai.mts"
+    "test": "vitest run"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

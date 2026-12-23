@@ -72,6 +72,20 @@ describe("POST /api/summarize", () => {
     expect(summarize).toHaveBeenCalledExactlyOnceWith(transcript);
   });
 
+  it("returns a budget-specific message when the provider rejects spending", async () => {
+    summarize.mockResolvedValueOnce({ ok: false, code: "AI_BUDGET_LIMIT" });
+
+    const response = await post(JSON.stringify({ transcript }));
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: {
+        code: "AI_BUDGET_LIMIT",
+        message: "Сервису не хватает доступного бюджета для обработки встречи. Попробуйте позже.",
+      },
+    });
+  });
+
   it("returns a safe error if the service throws unexpectedly", async () => {
     const internalDetail = "Internal exception detail";
     summarize.mockRejectedValueOnce(new Error(internalDetail));

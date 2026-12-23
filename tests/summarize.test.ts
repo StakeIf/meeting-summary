@@ -77,7 +77,7 @@ describe("summarizeMeeting", () => {
 
   it.each([
     { status: 401, code: "INTERNAL_ERROR" },
-    { status: 402, code: "AI_UNAVAILABLE" },
+    { status: 402, code: "AI_BUDGET_LIMIT" },
     { status: 408, code: "AI_TIMEOUT" },
     { status: 429, code: "AI_UNAVAILABLE" },
     { status: 500, code: "AI_UNAVAILABLE" },
@@ -88,6 +88,22 @@ describe("summarizeMeeting", () => {
     fetchMock.mockResolvedValueOnce(Response.json({ error: { message: "Internal provider detail" } }, { status }));
 
     await expect(summarizeMeeting(transcript)).resolves.toEqual({ ok: false, code });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a Polza.ai daily spending limit as a budget error without retrying", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({
+      error: {
+        code: "INSUFFICIENT_BALANCE",
+        message: "Резервация под запрос превышает остаток лимита расходов API-ключа. Период лимита: день.",
+        trace_id: "fixture-trace-id",
+      },
+    }, { status: 402 }));
+
+    await expect(summarizeMeeting(transcript)).resolves.toEqual({
+      ok: false,
+      code: "AI_BUDGET_LIMIT",
+    });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

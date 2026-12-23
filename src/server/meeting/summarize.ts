@@ -10,6 +10,7 @@ import { meetingSummaryPrompt } from "./prompt.ts";
 export type SummarizeMeetingError =
   | "INVALID_AI_RESPONSE"
   | "AI_TIMEOUT"
+  | "AI_BUDGET_LIMIT"
   | "AI_UNAVAILABLE"
   | "INTERNAL_ERROR";
 
@@ -32,9 +33,12 @@ function classifyAiError(error: unknown): SummarizeMeetingError {
     return "INVALID_AI_RESPONSE";
   }
 
+  if (status === 402) {
+    return "AI_BUDGET_LIMIT";
+  }
+
   if (
     error instanceof OpenAI.APIConnectionError ||
-    status === 402 ||
     status === 429 ||
     (status !== undefined && status >= 500)
   ) {
