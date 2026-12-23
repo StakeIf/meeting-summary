@@ -4,10 +4,20 @@ import {
   type SummarizeMeetingError,
 } from "../../../server/meeting/summarize.ts";
 
+const MAX_BODY_BYTES = 512 * 1024;
+
 const errors = {
   INVALID_INPUT: {
     status: 400,
     message: "Проверьте текст встречи.",
+  },
+  PAYLOAD_TOO_LARGE: {
+    status: 413,
+    message: "Запрос слишком большой. Сократите расшифровку и попробуйте снова",
+  },
+  UNSUPPORTED_MEDIA_TYPE: {
+    status: 415,
+    message: "Отправьте запрос с типом содержимого application/json.",
   },
   INVALID_AI_RESPONSE: {
     status: 502,
@@ -31,7 +41,7 @@ const errors = {
     message: "Произошла ошибка при обработке встречи. Попробуйте ещё раз.",
   },
 } satisfies Record<
-  SummarizeMeetingError | "INVALID_INPUT",
+  SummarizeMeetingError | "INVALID_INPUT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE",
   { status: number; message: string }
 >;
 
@@ -46,14 +56,41 @@ function errorResponse(
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const mediaType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return errorResponse("UNSUPPORTED_MEDIA_TYPE");
+  }
+
+  const reader = request.body?.getReader();
   let body: unknown;
   try {
-    body = await request.json();
+    const decoder = new TextDecoder();
+    let json = "";
+    let bytesRead = 0;
+
+    if (reader) {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        bytesRead += value.byteLength;
+        if (bytesRead > MAX_BODY_BYTES) {
+          void reader.cancel().catch(() => undefined);
+          return errorResponse("PAYLOAD_TOO_LARGE");
+        }
+
+        json += decoder.decode(value, { stream: true });
+      }
+    }
+
+    body = JSON.parse(json + decoder.decode());
   } catch {
     return errorResponse(
       "INVALID_INPUT",
       "Тело запроса должно содержать корректный JSON.",
     );
+  } finally {
+    reader?.releaseLock();
   }
 
   try {

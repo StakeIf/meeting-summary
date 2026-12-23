@@ -11,6 +11,8 @@ import {
 import { SummaryPanel, type SummaryState } from "./SummaryPanel";
 import { TranscriptPanel } from "./TranscriptPanel";
 
+const REQUEST_TIMEOUT_MS = 70_000;
+
 export function MeetingWorkspace() {
   const [transcript, setTranscript] = useState("");
   const [summary, setSummary] = useState<SummaryState>({ status: "idle" });
@@ -18,11 +20,7 @@ export function MeetingWorkspace() {
   const request = summarizeRequestSchema.safeParse({ transcript });
   const overLimit = transcript.length > MAX_TRANSCRIPT_LENGTH;
   const isLoading = summary.status === "loading";
-
-  let validationMessage: string | null = null;
-  if (transcript.length > 0 && !request.success) {
-    validationMessage = overLimit ? "Лимит превышен" : "Введите текст встречи";
-  }
+  const hasValidationError = transcript.length > 0 && !request.success;
 
   function updateTranscript(text: string) {
     if (inFlight.current) return;
@@ -45,13 +43,29 @@ export function MeetingWorkspace() {
     inFlight.current = true;
     setSummary({ status: "loading" });
 
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
     try {
       const response = await fetch("/api/summarize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request.data),
+        signal: controller.signal,
       });
+
+      if (response.status === 429 || response.status === 413) {
+        setSummary({
+          status: "error",
+          message: response.status === 429
+            ? "Слишком много запросов. Подождите немного и попробуйте снова"
+            : "Запрос слишком большой. Сократите расшифровку и попробуйте снова",
+        });
+        return;
+      }
+
       const body: unknown = await response.json().catch(() => null);
+      controller.signal.throwIfAborted();
 
       if (!response.ok) {
         const error = summarizeErrorSchema.safeParse(body);
@@ -81,10 +95,12 @@ export function MeetingWorkspace() {
     } catch {
       setSummary({
         status: "error",
-        message:
-          "Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.",
+        message: controller.signal.aborted
+          ? "Сервер не успел ответить. Попробуйте ещё раз"
+          : "Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.",
       });
     } finally {
+      window.clearTimeout(timeout);
       inFlight.current = false;
     }
   }
@@ -97,7 +113,7 @@ export function MeetingWorkspace() {
     <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
       <TranscriptPanel
         transcript={transcript}
-        validationMessage={validationMessage}
+        hasValidationError={hasValidationError}
         overLimit={overLimit}
         isLoading={isLoading}
         canSubmit={request.success && !isLoading}

@@ -7,6 +7,8 @@ import { meetingSummary, transcript } from "./fixtures.ts";
 vi.mock("../src/server/meeting/summarize.ts", () => ({ summarizeMeeting: vi.fn() }));
 
 const summarize = vi.mocked(summarizeMeeting);
+const MAX_BODY_BYTES = 512 * 1024;
+const encoder = new TextEncoder();
 
 function post(body?: string) {
   return POST(new Request("http://localhost/api/summarize", {
@@ -14,6 +16,16 @@ function post(body?: string) {
     headers: { "Content-Type": "application/json" },
     body,
   }));
+}
+
+function streamingRequest(body: ReadableStream<Uint8Array>) {
+  const init = {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body,
+    duplex: "half",
+  };
+  return new Request("http://localhost/api/summarize", init);
 }
 
 async function expectError(response: Response, status: number, code: string) {
@@ -43,6 +55,62 @@ describe("POST /api/summarize", () => {
     expect(await response.json()).toEqual(data);
     expect(summarize).toHaveBeenCalledExactlyOnceWith(text);
   });
+
+  it("accepts exactly 512 KiB with a UTF-8 character split across chunks", async () => {
+    const text = "Да";
+    const json = JSON.stringify({ transcript: text });
+    const splitAt = json.indexOf(text) + 1;
+    const bytes = encoder.encode(json.padEnd(MAX_BODY_BYTES - text.length, " "));
+    expect(bytes.byteLength).toBe(MAX_BODY_BYTES);
+    summarize.mockResolvedValueOnce({ ok: true, data: meetingSummary });
+
+    const request = streamingRequest(new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes.subarray(0, splitAt));
+        controller.enqueue(bytes.subarray(splitAt));
+        controller.close();
+      },
+    }));
+
+    const response = await POST(request);
+
+    expect(response.status).toBe(200);
+    expect(summarize).toHaveBeenCalledExactlyOnceWith(text);
+  });
+
+  it("cancels a stream exceeding 512 KiB without Content-Length", async () => {
+    const json = JSON.stringify({ transcript, padding: "я".repeat(MAX_BODY_BYTES / 2) });
+    const bytes = encoder.encode(json);
+    const cancel = vi.fn();
+    const request = streamingRequest(new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes.subarray(0, MAX_BODY_BYTES));
+        controller.enqueue(bytes.subarray(MAX_BODY_BYTES));
+      },
+      cancel,
+    }));
+    expect(request.headers.has("content-length")).toBe(false);
+    expect(json.length).toBeLessThan(MAX_BODY_BYTES);
+
+    await expectError(await POST(request), 413, "PAYLOAD_TOO_LARGE");
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(summarize).not.toHaveBeenCalled();
+  });
+
+  it.each(["text/plain", "application/jsonp", undefined])(
+    "rejects Content-Type %s before reading the body",
+    async (contentType) => {
+      const request = new Request("http://localhost/api/summarize", {
+        method: "POST",
+        headers: contentType ? { "Content-Type": contentType } : undefined,
+        body: encoder.encode(JSON.stringify({ transcript })),
+      });
+
+      await expectError(await POST(request), 415, "UNSUPPORTED_MEDIA_TYPE");
+      expect(request.bodyUsed).toBe(false);
+      expect(summarize).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     { label: "malformed JSON", body: "{broken" },

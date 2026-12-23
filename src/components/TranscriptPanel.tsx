@@ -6,7 +6,7 @@ const characterCount = new Intl.NumberFormat("ru-RU");
 
 type TranscriptPanelProps = {
   transcript: string;
-  validationMessage: string | null;
+  hasValidationError: boolean;
   overLimit: boolean;
   isLoading: boolean;
   canSubmit: boolean;
@@ -19,7 +19,7 @@ type TranscriptPanelProps = {
 
 export function TranscriptPanel({
   transcript,
-  validationMessage,
+  hasValidationError,
   overLimit,
   isLoading,
   canSubmit,
@@ -30,9 +30,15 @@ export function TranscriptPanel({
   onSubmit,
 }: TranscriptPanelProps) {
   const textarea = useRef<HTMLTextAreaElement>(null);
-  const description = validationMessage
-    ? "transcript-error transcript-count transcript-privacy"
-    : "transcript-count transcript-privacy";
+  const isEmpty = transcript.length === 0;
+  const showFeedback = isEmpty || hasValidationError;
+  const feedbackId = hasValidationError ? "transcript-error" : "transcript-hint";
+  const feedbackColor = hasValidationError ? "text-red-700" : "text-muted";
+  const description = [
+    showFeedback && feedbackId,
+    "transcript-count",
+    "transcript-privacy",
+  ].filter(Boolean).join(" ");
 
   return (
     <section className="workspace-panel" aria-labelledby="transcript-heading">
@@ -44,7 +50,7 @@ export function TranscriptPanel({
           <button
             type="button"
             className="panel-action text-accent enabled:hover:bg-accent-soft"
-            disabled={isLoading || transcript.length > 0}
+            disabled={isLoading || !isEmpty}
             onClick={() => {
               onInsertExample();
               textarea.current?.focus();
@@ -63,7 +69,7 @@ export function TranscriptPanel({
             value={transcript}
             onChange={(event) => onChange(event.target.value)}
             disabled={isLoading}
-            aria-invalid={Boolean(validationMessage)}
+            aria-invalid={hasValidationError}
             aria-describedby={description}
             placeholder="Вставьте текст встречи…"
             className="transcript-input"
@@ -104,9 +110,14 @@ export function TranscriptPanel({
               {isLoading ? "Обрабатываем встречу…" : "Обработать встречу"}
             </button>
 
-            {validationMessage && (
-              <p id="transcript-error" role="alert" className="transcript-validation">
-                {validationMessage}
+            {showFeedback && (
+              <p
+                key={feedbackId}
+                id={feedbackId}
+                role={hasValidationError ? "alert" : undefined}
+                className={overLimit ? "transcript-validation" : `col-span-full row-start-3 text-sm ${feedbackColor}`}
+              >
+                {overLimit ? "Лимит превышен" : "Введите текст встречи, чтобы начать"}
               </p>
             )}
           </div>
