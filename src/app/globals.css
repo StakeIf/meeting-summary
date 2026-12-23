@@ -52,17 +52,23 @@
     @apply disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .transcript-input {
-    @apply block h-32 min-h-28 w-full resize-y;
-    @apply rounded-xl border border-line bg-white px-3 py-2.5;
-    @apply text-base leading-snug placeholder:text-muted;
-    @apply sm:h-40 sm:px-4 sm:py-3 sm:text-lg;
-    @apply focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none;
-    @apply disabled:bg-panel-heading;
+  .transcript-field {
+    @apply overflow-hidden rounded-xl border border-line bg-white p-1;
+    @apply focus-within:border-accent focus-within:ring-1 focus-within:ring-accent;
 
-    &[aria-invalid="true"] {
+    &:has(> textarea[aria-invalid="true"]) {
       @apply border-red-600;
     }
+
+    &:has(> textarea:disabled) {
+      @apply bg-panel-heading;
+    }
+  }
+
+  .transcript-input {
+    @apply block h-32 min-h-28 w-full resize-y bg-transparent px-2 py-1.5;
+    @apply text-base leading-snug placeholder:text-muted focus:outline-none;
+    @apply sm:h-40 sm:px-3 sm:py-2 sm:text-lg;
 
     @variant lg {
       height: clamp(19rem, 52vh, 32rem);

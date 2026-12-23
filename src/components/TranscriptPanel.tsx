@@ -62,18 +62,20 @@ export function TranscriptPanel({
         </div>
 
         <div className="panel-body">
-          <textarea
-            ref={textarea}
-            id="meeting-transcript"
-            name="transcript"
-            value={transcript}
-            onChange={(event) => onChange(event.target.value)}
-            disabled={isLoading}
-            aria-invalid={hasValidationError}
-            aria-describedby={description}
-            placeholder="Вставьте текст встречи…"
-            className="transcript-input"
-          />
+          <div className="transcript-field">
+            <textarea
+              ref={textarea}
+              id="meeting-transcript"
+              name="transcript"
+              value={transcript}
+              onChange={(event) => onChange(event.target.value)}
+              disabled={isLoading}
+              aria-invalid={hasValidationError}
+              aria-describedby={description}
+              placeholder="Вставьте текст встречи…"
+              className="transcript-input"
+            />
+          </div>
 
           <div className="transcript-controls">
             <span
