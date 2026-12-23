@@ -94,7 +94,7 @@ export function MeetingWorkspace() {
     summary.status === "success" && transcript !== summary.submittedTranscript;
 
   return (
-    <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid gap-3 sm:gap-4 lg:grid-cols-2">
       <TranscriptPanel
         transcript={transcript}
         validationMessage={validationMessage}

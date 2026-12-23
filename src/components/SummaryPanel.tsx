@@ -95,7 +95,7 @@ export function SummaryPanel({
     <section className="workspace-panel" aria-labelledby="summary-heading">
       <div className="panel-header">
         <h2 id="summary-heading" className="panel-heading">
-          Резюме встречи
+          Итоги встречи
         </h2>
         <CopyResultButton
           key={meeting ? "available" : "unavailable"}
@@ -136,9 +136,14 @@ export function SummaryPanel({
               </p>
             )}
 
-            <p className="text-sm leading-snug wrap-anywhere whitespace-pre-wrap sm:text-base lg:text-[1.2rem]">
-              {meeting.summary}
-            </p>
+            <section aria-labelledby="meeting-summary-heading">
+              <h3 id="meeting-summary-heading" className="mb-2 text-base leading-tight font-bold tracking-tight sm:text-[1.35rem] lg:text-2xl">
+                Резюме встречи
+              </h3>
+              <p className="text-sm leading-snug wrap-anywhere whitespace-pre-wrap sm:text-base lg:text-[1.2rem]">
+                {meeting.summary}
+              </p>
+            </section>
 
             <div className="mt-4 border-t border-line pt-3 sm:mt-6 sm:pt-4">
               <div className="mb-3 flex items-center gap-2">

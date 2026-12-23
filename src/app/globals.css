@@ -4,7 +4,6 @@
   --font-sans: Arial, Helvetica, sans-serif;
   --container-workspace: 85rem;
   --color-canvas: #edf0f7;
-  --color-workspace: #fcfcfe;
   --color-panel-heading: #f7f8fb;
   --color-ink: #111321;
   --color-muted: #4a506a;
@@ -30,7 +29,7 @@
 
 @layer components {
   .workspace-panel {
-    @apply min-w-0 overflow-hidden rounded-xl border border-line bg-white sm:rounded-2xl;
+    @apply min-w-0 overflow-hidden rounded-xl border border-line/80 bg-white sm:rounded-2xl;
   }
 
   .panel-header {
@@ -66,7 +65,7 @@
     }
 
     @variant lg {
-      height: clamp(19rem, 42vh, 26.25rem);
+      height: clamp(19rem, 52vh, 32rem);
     }
   }
 

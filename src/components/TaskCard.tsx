@@ -21,7 +21,7 @@ export function TaskCard({ task, taskNumber }: TaskCardProps) {
       </p>
 
       {(assignee !== null || deadline !== null) && (
-        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted sm:text-sm">
+        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 pl-5 text-xs text-muted sm:text-sm">
           {assignee !== null && (
             <span className="task-detail">
               <UserRound aria-hidden="true" />
